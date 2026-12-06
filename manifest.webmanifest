@@ -1,11 +1,9 @@
 {
-  "name": "ChessYes — Chess? Yes!",
+  "name": "ChessYes",
   "short_name": "ChessYes",
-  "description": "Aprende, juega y mejora jugada a jugada.",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#080916",
-  "theme_color": "#080916",
+  "background_color": "#080a16",
+  "theme_color": "#090b18",
   "icons": []
 }
