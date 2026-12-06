@@ -157,7 +157,65 @@ function closePromotionDialog(){const modal=$('promotionModal');if(!modal)return
 function choosePromotion(type){if(!pendingPromotion)return;const move=pendingPromotion;makeMove(move.from,move.to,type)}
 function validateTask(move){attempts++;data.attempts++;let expected=modeTask.item.uci;if(move.from+move.to+(move.promotion||'')===expected){taskDone=true;data.correct++;if(modeTask.kind==='lesson'){if(!data.lessons.includes(modeTask.item.id)){data.lessons.push(modeTask.item.id);addXP(100,'Lección completada')}else save();$('feedback').textContent=modeTask.item.why;$('taskText').textContent='Objetivo conseguido. '+modeTask.item.why}else{data.streak++;data.bestStreak=Math.max(data.bestStreak,data.streak);if(!data.puzzles.includes(modeTask.item.id)){data.puzzles.push(modeTask.item.id);addXP(50,'Desafío resuelto');if(firstTry)addXP(25,'Primer intento');if(attempts===1)addXP(25,'Sin pistas')}else save();$('feedback').textContent=modeTask.item.why;$('taskText').textContent='¡Desafío superado! '+modeTask.item.why}save();renderBoard();toast('¡Objetivo completado!')}else{game.undo();lastMove=null;firstTry=false;data.streak=0;save();$('feedback').textContent='No es la solución esperada. La posición se ha restaurado; prueba otra jugada o pide una pista.';renderBoard();toast('Sigue intentándolo');}}
 function showHint(){if(!modeTask){$('feedback').textContent='En partidas libres no hay una solución única. ¡Piensa en jaques, capturas y amenazas!';return}let u=modeTask.item.uci;window.hintSquare=u.slice(0,2);renderBoard();$('feedback').textContent='Pista: considera la pieza situada en '+u.slice(0,2)+'.';}
-function computerMove(){if(!game||game.isGameOver()||game.turn()===human||modeTask)return;let moves=game.moves({verbose:true});if(!moves.length)return;let diff=$('difficulty').value;let m;if(diff==='easy')m=moves[Math.floor(Math.random()*moves.length)];else{let scored=moves.map(x=>({x,s:(x.captured?({p:1,n:3,b:3,r:5,q:9}[x.captured]||0):0)+(x.san.includes('+')?2:0)+(x.san.includes('#')?100:0)+Math.random()*(diff==='hard'?.15:2)})).sort((a,b)=>b.s-a.s);m=scored[0].x}game.move(m);lastMove={from:m.from,to:m.to};if(!modeTask)ensureClockStarted();renderBoard();if(game.isGameOver())finishGame()}
+let stockfishWorker=null,stockfishReady=null,stockfishBusy=false,engineRequestId=0;
+function loadStockfish(){
+ if(stockfishReady)return stockfishReady;
+ stockfishReady=new Promise((resolve,reject)=>{
+  try{
+   stockfishWorker=new Worker('./stockfish-worker.js');
+   let initialized=false;
+   const timeout=setTimeout(()=>reject(new Error('Stockfish no ha respondido. Comprueba la conexión e inténtalo de nuevo.')),25000);
+   stockfishWorker.onerror=()=>{clearTimeout(timeout);reject(new Error('No se pudo cargar Stockfish en este navegador.'))};
+   stockfishWorker.onmessage=e=>{
+    const line=String(e.data||'').trim();
+    if(line==='uciok'&&!initialized){initialized=true;stockfishWorker.postMessage('isready');return}
+    if(line==='readyok'){clearTimeout(timeout);resolve(true);return}
+    if(line.startsWith('bestmove ')){
+     const id=engineRequestId;
+     const move=line.split(/\\s+/)[1];
+     if(window.xmateBestMoveHandler)window.xmateBestMoveHandler(id,move);
+    }
+   };
+   stockfishWorker.postMessage('uci');
+  }catch(err){reject(err)}
+ });
+ return stockfishReady;
+}
+function requestStockfishMove(fen,difficulty){
+ return loadStockfish().then(()=>new Promise((resolve,reject)=>{
+  if(stockfishBusy){reject(new Error('El motor todavía está calculando.'));return}
+  stockfishBusy=true;
+  const id=++engineRequestId;
+  window.xmateBestMoveHandler=(responseId,uci)=>{
+   if(responseId!==id)return;
+   stockfishBusy=false;window.xmateBestMoveHandler=null;
+   if(!uci||uci==='(none)'){reject(new Error('Stockfish no ha encontrado una jugada.'));return}
+   resolve(uci);
+  };
+  const settings=difficulty==='easy'?{skill:2,time:250}:difficulty==='medium'?{skill:9,time:700}:{skill:20,time:1800};
+  stockfishWorker.postMessage('setoption name Skill Level value '+settings.skill);
+  stockfishWorker.postMessage('position fen '+fen);
+  stockfishWorker.postMessage('go movetime '+settings.time);
+ }));
+}
+async function computerMove(){
+ if(!game||game.isGameOver()||game.turn()===human||modeTask||stockfishBusy)return;
+ const activeGame=game,fen=game.fen(),diff=$('difficulty').value;
+ $('feedback').textContent='Stockfish está pensando…';
+ try{
+  const uci=await requestStockfishMove(fen,diff);
+  if(game!==activeGame||game.isGameOver()||game.turn()===human||modeTask)return;
+  const move=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:'q'});
+  if(!move)throw new Error('El motor ha devuelto una jugada no válida.');
+  lastMove={from:move.from,to:move.to};
+  if(!modeTask)ensureClockStarted();
+  renderBoard();
+  if(game.isGameOver())finishGame();
+ }catch(err){
+  console.error('X-Mate Stockfish:',err);
+  $('feedback').textContent='No se ha podido iniciar el rival Stockfish: '+err.message;
+ }
+}
 function finishGame(){if(modeTask||gameResultRecorded)return;gameResultRecorded=true;clearInterval(clockTimer);clockOn=false;updateClockDisplay();let won=game.isCheckmate()&&game.turn()!==human;if(won){data.wins++;addXP($('difficulty').value==='hard'?200:100,'Victoria contra la IA')}else if(game.isDraw()){addXP(10,'Partida en tablas');$('feedback').textContent='Partida en tablas. +10 XP.'}else $('feedback').textContent='Partida finalizada.';save()}
 function undoMove(){if(!game||modeTask&&taskDone)return;game.undo();if(gameMode==='ai'&&game.turn()!==human)game.undo();lastMove=null;selected=null;legalTargets=[];renderBoard()}
 function flipBoard(){flipped=!flipped;renderBoard()}
