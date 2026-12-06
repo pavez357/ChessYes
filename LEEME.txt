@@ -1,19 +1,20 @@
-CHESSYES — VERSIÓN 3
+CHESSYES v3 — NEON GAMING EDITION
 
-Novedades:
-- Rediseño visual completo, adaptable a móvil y escritorio.
-- Reloj de ajedrez con controles de 5, 10, 15 y 30 minutos.
-- Opción de incremento de 5 segundos por jugada y pausa/reanudación.
-- Indicador visual del reloj activo y aviso al agotarse el tiempo.
-- Lecciones presentadas como tarjetas, con progreso visual.
-- Ejercicios con respuesta marcada y puntuación sin repetir aciertos en el mismo reto.
-- Se conservan el tablero, las reglas y movimientos, el rival ChessYes, los niveles, el modo dos jugadores, las pistas, el PGN y el progreso local.
+Esta versión aplica la referencia visual acordada: interfaz gaming premium, fondo azul noche, paneles oscuros, acentos violeta neón, magenta y cian, navegación lateral, perfil y colección de logros.
 
-ACTUALIZAR GITHUB PAGES
-1. Entra en tu repositorio ChessYes.
-2. Sustituye index.html, manifest.webmanifest y sw.js por los tres archivos de esta versión.
-3. Pulsa Commit changes y espera a que GitHub Pages publique los cambios.
-4. Recarga la web. Si la tienes instalada como aplicación, ciérrala por completo y vuelve a abrirla.
+FUNCIONES CONSERVADAS
+- Tablero con movimientos legales, jaque, mate, enroque, captura al paso y promoción.
+- Modo Contra ChessYes y modo Dos jugadores.
+- Tres niveles de dificultad.
+- Reloj configurable de 5, 10, 15 y 30 minutos, pausa e incremento opcional de 5 segundos.
+- Lecciones, ejercicios, progreso local y guardado PGN.
+- Diseño adaptable a móvil y escritorio.
+
+PUBLICAR EN GITHUB PAGES
+1. Descomprime ChessYes-v3-neon.zip.
+2. En el repositorio, sustituye index.html, manifest.webmanifest y sw.js por los de esta carpeta.
+3. Haz Commit changes y espera a que GitHub Pages publique.
+4. Recarga la web. Si está instalada como aplicación, ciérrala completamente y vuelve a abrirla.
 
 NOTA
-El progreso y los PGN guardados siguen en el almacenamiento local del navegador. El reloj comienza con la primera jugada. Al deshacer una jugada o reiniciar la partida, el reloj vuelve al tiempo inicial.
+El progreso se conserva en el almacenamiento local del navegador siempre que se mantenga el mismo origen y no se borren los datos del sitio. El nuevo service worker utiliza una caché v3 para evitar servir archivos antiguos.
