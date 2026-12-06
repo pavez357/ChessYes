@@ -179,7 +179,16 @@ function loadStockfish(){
       fallbackTried=true;
       $('feedback').textContent='Probando el motor en modo compatible…';
       startWorker(true);
-     }else fail('Error al cargar Stockfish: '+detail+'.');
+      return;
+     }
+     // En ASM, el error de importScripts de un CDN puede propagarse a Worker.onerror
+     // aunque el worker lo capture y continúe probando los siguientes servidores.
+     // No terminarlo aquí: dejamos que acabe la cadena de alternativas.
+     if(useAsm){
+      $('feedback').textContent='Probando otro servidor para cargar el motor…';
+      return;
+     }
+     fail('Error al cargar Stockfish: '+detail+'.');
     };
     stockfishWorker.onmessage=e=>{
      const line=String(e.data||'').trim();
