@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b18"><title>X-Mate — Play. Learn. Level up.</title>
+<meta name="theme-color" content="#090b18"><title>X-Mate — Piensa × Juega × Mejora</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;600;700;800&display=swap');
@@ -56,7 +56,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 <main>
  <header class="topbar"><div><div class="eyebrow">TU ARENA DE AJEDREZ</div><h1 id="pageTitle">Panel de control</h1></div><div class="profile"><div class="avatar">♔</div><div><b>Jugador</b><small id="profileLevel">Principiante · Nivel 1</small></div><span class="pill" id="topXP">0 XP</span></div></header>
  <section class="view active" id="home">
-  <div class="hero"><div><div class="eyebrow">BIENVENIDO A X-MATE</div><h2>Piensa. Juega. Domina.</h2><p>Entrena tu estrategia, resuelve desafíos tácticos y gana experiencia con cada progreso real sobre el tablero.</p></div><button class="primary" onclick="newGame('ai')">▶ EMPEZAR PARTIDA</button></div>
+  <div class="hero"><div><div class="eyebrow">BIENVENIDO A X-MATE</div><h2>PIENSA × JUEGA × MEJORA</h2><p>Entrena tu estrategia, resuelve desafíos tácticos y gana experiencia con cada progreso real sobre el tablero.</p></div><button class="primary" onclick="newGame('ai')">▶ EMPEZAR PARTIDA</button></div>
   <div class="stats">
    <div class="stat"><span class="sicon">⚡</span><small>Experiencia total</small><strong id="xpStat">0 XP</strong></div>
    <div class="stat"><span class="sicon">♜</span><small>Partidas ganadas</small><strong id="winsStat">0</strong></div>
@@ -115,7 +115,7 @@ const puzzles=[
  {id:'mate2',icon:'♜',title:'Mate de torre',desc:'Coordina tu rey y tu torre para cerrar la última fila.',fen:'7k/5Kpp/8/8/8/8/8/6R1 w - - 0 1',uci:'g1g8',objective:'Juega torre a g8 para dar mate.',why:'¡Mate! La torre domina la columna y el rey blanco controla las casillas de escape.'}
 ];
 let game,selected=null,legalTargets=[],flipped=false,gameMode='ai',human='w',clockOn=false,clockStarted=false,clockTimer=null,seconds={w:600,b:600},lastMove=null,modeTask=null,taskDone=false,attempts=0,firstTry=true,clockExpired=false,gameResultRecorded=false;
-function makeChess(fen){return fen?new Chess(fen):new Chess();}
+function makeChess(fen){const g=fen?new Chess(fen):new Chess();g.isGameOver=g.game_over;g.isCheckmate=g.in_checkmate;g.isDraw=g.in_draw;g.isCheck=g.in_check;return g;}
 const PROGRESS_KEY='chessyes-v3-progress';
 const EMPTY_PROGRESS={xp:0,wins:0,puzzles:[],lessons:[],attempts:0,correct:0,streak:0,bestStreak:0,history:[]};
 function loadProgress(){
