@@ -1,20 +1,14 @@
-CHESSYES v3 — NEON GAMING EDITION
+X-MATE — ENTRENADOR DE AJEDREZ
 
-Esta versión aplica la referencia visual acordada: interfaz gaming premium, fondo azul noche, paneles oscuros, acentos violeta neón, magenta y cian, navegación lateral, perfil y colección de logros.
-
-FUNCIONES CONSERVADAS
-- Tablero con movimientos legales, jaque, mate, enroque, captura al paso y promoción.
-- Modo Contra ChessYes y modo Dos jugadores.
+FUNCIONES
+- Tablero con movimientos legales, jaque, mate, enroque, captura al paso y promoción con elección de pieza.
+- Partidas contra la IA y modo para dos jugadores.
 - Tres niveles de dificultad.
-- Reloj configurable de 5, 10, 15 y 30 minutos, pausa e incremento opcional de 5 segundos.
-- Lecciones, ejercicios, progreso local y guardado PGN.
+- Reloj visible, lecciones, desafíos, progreso local y exportación PGN.
 - Diseño adaptable a móvil y escritorio.
 
-PUBLICAR EN GITHUB PAGES
-1. Descomprime ChessYes-v3-neon.zip.
-2. En el repositorio, sustituye index.html, manifest.webmanifest y sw.js por los de esta carpeta.
-3. Haz Commit changes y espera a que GitHub Pages publique.
-4. Recarga la web. Si está instalada como aplicación, ciérrala completamente y vuelve a abrirla.
+PUBLICACIÓN
+La aplicación se publica mediante GitHub Pages desde la rama main y la carpeta raíz del repositorio.
 
-NOTA
-El progreso se conserva en el almacenamiento local del navegador siempre que se mantenga el mismo origen y no se borren los datos del sitio. El nuevo service worker utiliza una caché v3 para evitar servir archivos antiguos.
+PROGRESO
+Los puntos se guardan en el almacenamiento local del navegador. Se conserva la clave histórica de progreso para no perder los datos acumulados al actualizar el nombre visible de la aplicación. No borres los datos del sitio.
