@@ -1,4 +1,4 @@
-const CACHE='chessyes-v13-draw-xp';
+const CACHE='chessyes-v14-promotion-choice';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js'];
 
 self.addEventListener('install',event=>{
