@@ -116,7 +116,28 @@ const puzzles=[
 ];
 let game,selected=null,legalTargets=[],flipped=false,gameMode='ai',human='w',clockOn=false,clockStarted=false,clockTimer=null,seconds={w:600,b:600},lastMove=null,modeTask=null,taskDone=false,attempts=0,firstTry=true,clockExpired=false,gameResultRecorded=false;
 function makeChess(fen){const g=fen?new Chess(fen):new Chess();g.isGameOver=g.game_over;g.isCheckmate=g.in_checkmate;g.isDraw=g.in_draw;g.isCheck=g.in_check;return g;}
-let data=JSON.parse(localStorage.getItem('chessyes-v3-progress')||'null')||{xp:0,wins:0,puzzles:[],lessons:[],attempts:0,correct:0,streak:0,bestStreak:0,history:[]};
+const PROGRESS_KEY='chessyes-v3-progress';
+const EMPTY_PROGRESS={xp:0,wins:0,puzzles:[],lessons:[],attempts:0,correct:0,streak:0,bestStreak:0,history:[]};
+function loadProgress(){
+ const keys=[PROGRESS_KEY,'xmate-progress','xmate-v1-progress','xmate-v2-progress','chessyes-progress','chessyes-v2-progress'];
+ for(const key of keys){
+  try{
+   const raw=localStorage.getItem(key);
+   if(!raw)continue;
+   const parsed=JSON.parse(raw);
+   if(!parsed||typeof parsed!=='object'||!Number.isFinite(Number(parsed.xp)))continue;
+   const restored={...EMPTY_PROGRESS,...parsed};
+   restored.xp=Math.max(0,Number(restored.xp)||0);
+   restored.wins=Math.max(0,Number(restored.wins)||0);
+   for(const field of ['puzzles','lessons','history'])if(!Array.isArray(restored[field]))restored[field]=[];
+   for(const field of ['attempts','correct','streak','bestStreak'])restored[field]=Math.max(0,Number(restored[field])||0);
+   if(key!==PROGRESS_KEY&&!localStorage.getItem(PROGRESS_KEY))localStorage.setItem(PROGRESS_KEY,JSON.stringify(restored));
+   return restored;
+  }catch(err){console.warn('No se pudo leer el progreso desde',key,err)}
+ }
+ return {...EMPTY_PROGRESS};
+}
+let data=loadProgress();
 function save(){localStorage.setItem('chessyes-v3-progress',JSON.stringify(data));renderProgress()}
 function level(){return [...LEVELS].reverse().find(x=>data.xp>=x[1])||LEVELS[0]}
 function addXP(n,reason){data.xp+=n;data.history.unshift({text:reason+' · +'+n+' XP',date:new Date().toLocaleDateString('es-ES')});data.history=data.history.slice(0,12);save();toast('+'+n+' XP · '+reason)}
@@ -146,9 +167,9 @@ function ensureClockStarted(){if(clockStarted||modeTask||!game)return;clockStart
 function toggleClock(){if(!clockStarted){$('feedback').textContent='El reloj arrancará automáticamente cuando se realice el primer movimiento blanco.';return}if(clockExpired)return;if(clockOn){clearInterval(clockTimer);clockOn=false;$('clockBtn').textContent='▶ Reanudar reloj'}else{clockOn=true;$('clockBtn').textContent='Ⅱ Pausar reloj';clockTimer=setInterval(()=>{if(!game||game.isGameOver()||clockExpired)return;const side=game.turn();seconds[side]=Math.max(0,seconds[side]-1);updateClockDisplay();if(seconds[side]===0){clearInterval(clockTimer);clockOn=false;clockExpired=true;$('feedback').textContent='Tiempo agotado: '+(side==='w'?'negras':'blancas')+' ganan por tiempo.';$('gameStatus').textContent='Tiempo agotado';$('clockBtn').textContent='Reloj finalizado'}},1000)}updateClockDisplay()}
 function downloadPGN(){if(!game)return;let blob=new Blob([game.pgn()],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chessyes-partida.pgn';a.click();URL.revokeObjectURL(a.href)}
 function resetProgress(){if(!confirm('¿Seguro que quieres borrar todo el progreso y los puntos?'))return;data={xp:0,wins:0,puzzles:[],lessons:[],attempts:0,correct:0,streak:0,bestStreak:0,history:[]};save();renderProgress();toast('Progreso reiniciado')}
-function initX-Mate(){try{if(typeof Chess==='undefined')throw new Error('El motor Chess.js no está disponible');newGame('ai');renderProgress();renderLessons();renderPuzzles();$('feedback').textContent='Motor listo. Toca una pieza y después la casilla de destino.'}catch(err){console.error('X-Mate init:',err);$('feedback').textContent='Error al iniciar X-Mate: '+err.message}}
+function initXMate(){try{if(typeof Chess==='undefined')throw new Error('El motor Chess.js no está disponible');newGame('ai');renderProgress();renderLessons();renderPuzzles();$('feedback').textContent='Motor listo. Toca una pieza y después la casilla de destino.'}catch(err){console.error('X-Mate init:',err);$('feedback').textContent='Error al iniciar X-Mate: '+err.message}}
 $('board').addEventListener('click',e=>{const cell=e.target.closest('button.sq');if(cell&&$('board').contains(cell))clickSquare(cell.dataset.square)});
-if(typeof Chess!=='undefined'){initX-Mate()}else{$('feedback').textContent='No se ha podido cargar el motor local de ajedrez. Recarga la página.'}
+if(typeof Chess!=='undefined'){initXMate()}else{$('feedback').textContent='No se ha podido cargar el motor local de ajedrez. Recarga la página.'}
 </script>
 <script>
 if ('serviceWorker' in navigator) {
