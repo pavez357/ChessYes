@@ -161,23 +161,38 @@ let stockfishWorker=null,stockfishReady=null,stockfishBusy=false,engineRequestId
 function loadStockfish(){
  if(stockfishReady)return stockfishReady;
  stockfishReady=new Promise((resolve,reject)=>{
-  try{
-   stockfishWorker=new Worker('./stockfish-worker.js');
-   let initialized=false;
-   const timeout=setTimeout(()=>reject(new Error('Stockfish no ha respondido. Comprueba la conexión e inténtalo de nuevo.')),25000);
-   stockfishWorker.onerror=()=>{clearTimeout(timeout);reject(new Error('No se pudo cargar Stockfish en este navegador.'))};
-   stockfishWorker.onmessage=e=>{
-    const line=String(e.data||'').trim();
-    if(line==='uciok'&&!initialized){initialized=true;stockfishWorker.postMessage('isready');return}
-    if(line==='readyok'){clearTimeout(timeout);resolve(true);return}
-    if(line.startsWith('bestmove ')){
-     const id=engineRequestId;
-     const move=line.split(/\s+/)[1];
-     if(window.xmateBestMoveHandler)window.xmateBestMoveHandler(id,move);
-    }
-   };
-   stockfishWorker.postMessage('uci');
-  }catch(err){reject(err)}
+  let finished=false,fallbackTried=false,timeout;
+  const fail=message=>{if(finished)return;finished=true;clearTimeout(timeout);reject(new Error(message))};
+  const startWorker=useAsm=>{
+   try{
+    if(stockfishWorker)stockfishWorker.terminate();
+    stockfishWorker=new Worker('./stockfish-worker.js'+(useAsm?'?asm=1':''));
+    let initialized=false;
+    stockfishWorker.onerror=e=>{
+     console.error('X-Mate engine worker:',e.message||e);
+     if(!useAsm&&!fallbackTried){
+      fallbackTried=true;
+      $('feedback').textContent='Activando compatibilidad del motor…';
+      startWorker(true);
+     }else fail('El navegador no ha podido cargar el motor de ajedrez. Comprueba la conexión e inténtalo de nuevo.');
+    };
+    stockfishWorker.onmessage=e=>{
+     const line=String(e.data||'').trim();
+     if(line==='uciok'&&!initialized){initialized=true;stockfishWorker.postMessage('isready');return}
+     if(line==='readyok'&&!finished){finished=true;clearTimeout(timeout);resolve(true);return}
+     if(line.startsWith('bestmove ')){
+      const id=engineRequestId,move=line.split(/\\s+/)[1];
+      if(window.xmateBestMoveHandler)window.xmateBestMoveHandler(id,move);
+     }
+    };
+    stockfishWorker.postMessage('uci');
+   }catch(err){
+    if(!useAsm&&!fallbackTried){fallbackTried=true;startWorker(true)}
+    else fail('No se pudo iniciar el motor: '+(err.message||err));
+   }
+  };
+  timeout=setTimeout(()=>fail('Stockfish no ha respondido tras 25 segundos. Revisa la conexión e inténtalo de nuevo.'),25000);
+  startWorker(false);
  });
  return stockfishReady;
 }
