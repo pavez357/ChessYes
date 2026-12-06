@@ -1,4 +1,4 @@
-const CACHE='xmate-v17-startup-progress-fix';
+const CACHE='xmate-v18-chess-engine-fix';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js'];
 
 self.addEventListener('install',event=>{
