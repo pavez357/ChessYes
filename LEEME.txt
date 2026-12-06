@@ -1,7 +1,19 @@
-CHESSYES — ACTUALIZACIÓN v2
+CHESSYES — VERSIÓN 3
 
-Novedad principal: modo Contra ChessYes. Por defecto juegas con blancas y el rival mueve automáticamente con negras. Puedes elegir Principiante, Fácil o Intermedio. También se conserva el modo Dos jugadores.
+Novedades:
+- Rediseño visual completo, adaptable a móvil y escritorio.
+- Reloj de ajedrez con controles de 5, 10, 15 y 30 minutos.
+- Opción de incremento de 5 segundos por jugada y pausa/reanudación.
+- Indicador visual del reloj activo y aviso al agotarse el tiempo.
+- Lecciones presentadas como tarjetas, con progreso visual.
+- Ejercicios con respuesta marcada y puntuación sin repetir aciertos en el mismo reto.
+- Se conservan el tablero, las reglas y movimientos, el rival ChessYes, los niveles, el modo dos jugadores, las pistas, el PGN y el progreso local.
 
-Para actualizar GitHub Pages: entra en el repositorio ChessYes, abre cada archivo (index.html, manifest.webmanifest y sw.js), pulsa el lápiz Edit, sustituye todo el contenido por el del archivo correspondiente de esta carpeta y pulsa Commit changes. Alternativamente, sube los tres archivos reemplazando los anteriores.
+ACTUALIZAR GITHUB PAGES
+1. Entra en tu repositorio ChessYes.
+2. Sustituye index.html, manifest.webmanifest y sw.js por los tres archivos de esta versión.
+3. Pulsa Commit changes y espera a que GitHub Pages publique los cambios.
+4. Recarga la web. Si la tienes instalada como aplicación, ciérrala por completo y vuelve a abrirla.
 
-Después espera a que Pages publique y recarga la web. Si la tienes instalada, ciérrala completamente y vuelve a abrirla.
+NOTA
+El progreso y los PGN guardados siguen en el almacenamiento local del navegador. El reloj comienza con la primera jugada. Al deshacer una jugada o reiniciar la partida, el reloj vuelve al tiempo inicial.
