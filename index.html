@@ -172,7 +172,7 @@ function loadStockfish(){
     if(line==='readyok'){clearTimeout(timeout);resolve(true);return}
     if(line.startsWith('bestmove ')){
      const id=engineRequestId;
-     const move=line.split(/\\s+/)[1];
+     const move=line.split(/\s+/)[1];
      if(window.xmateBestMoveHandler)window.xmateBestMoveHandler(id,move);
     }
    };
