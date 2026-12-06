@@ -1,4 +1,4 @@
-const CACHE='chessyes-v14-promotion-choice';
+const CACHE='xmate-v15-branding';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js'];
 
 self.addEventListener('install',event=>{
