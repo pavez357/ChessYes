@@ -1,4 +1,4 @@
-const CACHE='xmate-v26-stockfish-fallback';
+const CACHE='xmate-v27-stockfish-diagnostics';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
