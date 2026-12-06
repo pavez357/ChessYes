@@ -1,4 +1,4 @@
-const CACHE='chessyes-v10-task-mode';
+const CACHE='chessyes-v11-board-clocks';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js'];
 
 self.addEventListener('install',event=>{
