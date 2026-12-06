@@ -194,7 +194,7 @@ function loadStockfish(){
      if(line==='uciok'&&!initialized){initialized=true;stockfishWorker.postMessage('isready');return}
      if(line==='readyok'&&!finished){finished=true;clearTimeout(timeout);resolve(true);return}
      if(line.startsWith('bestmove ')){
-      const id=engineRequestId,move=line.split(/\\s+/)[1];
+      const id=engineRequestId,move=line.split(/\s+/)[1];
       if(window.xmateBestMoveHandler)window.xmateBestMoveHandler(id,move);
      }
     };
