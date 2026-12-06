@@ -157,7 +157,7 @@ function closePromotionDialog(){const modal=$('promotionModal');if(!modal)return
 function choosePromotion(type){if(!pendingPromotion)return;const move=pendingPromotion;makeMove(move.from,move.to,type)}
 function validateTask(move){attempts++;data.attempts++;let expected=modeTask.item.uci;if(move.from+move.to+(move.promotion||'')===expected){taskDone=true;data.correct++;if(modeTask.kind==='lesson'){if(!data.lessons.includes(modeTask.item.id)){data.lessons.push(modeTask.item.id);addXP(100,'Lección completada')}else save();$('feedback').textContent=modeTask.item.why;$('taskText').textContent='Objetivo conseguido. '+modeTask.item.why}else{data.streak++;data.bestStreak=Math.max(data.bestStreak,data.streak);if(!data.puzzles.includes(modeTask.item.id)){data.puzzles.push(modeTask.item.id);addXP(50,'Desafío resuelto');if(firstTry)addXP(25,'Primer intento');if(attempts===1)addXP(25,'Sin pistas')}else save();$('feedback').textContent=modeTask.item.why;$('taskText').textContent='¡Desafío superado! '+modeTask.item.why}save();renderBoard();toast('¡Objetivo completado!')}else{game.undo();lastMove=null;firstTry=false;data.streak=0;save();$('feedback').textContent='No es la solución esperada. La posición se ha restaurado; prueba otra jugada o pide una pista.';renderBoard();toast('Sigue intentándolo');}}
 function showHint(){if(!modeTask){$('feedback').textContent='En partidas libres no hay una solución única. ¡Piensa en jaques, capturas y amenazas!';return}let u=modeTask.item.uci;window.hintSquare=u.slice(0,2);renderBoard();$('feedback').textContent='Pista: considera la pieza situada en '+u.slice(0,2)+'.';}
-let stockfishWorker=null,stockfishReady=null,stockfishBusy=false,engineRequestId=0;
+let stockfishWorker=null,stockfishReady=null,stockfishBusy=false,engineRequestId=0,stockfishQueue=[];
 function loadStockfish(){
  if(stockfishReady)return stockfishReady;
  stockfishReady=new Promise((resolve,reject)=>{
@@ -183,23 +183,26 @@ function loadStockfish(){
 }
 function requestStockfishMove(fen,difficulty){
  return loadStockfish().then(()=>new Promise((resolve,reject)=>{
-  if(stockfishBusy){reject(new Error('El motor todavía está calculando.'));return}
-  stockfishBusy=true;
-  const id=++engineRequestId;
-  window.xmateBestMoveHandler=(responseId,uci)=>{
-   if(responseId!==id)return;
-   stockfishBusy=false;window.xmateBestMoveHandler=null;
-   if(!uci||uci==='(none)'){reject(new Error('Stockfish no ha encontrado una jugada.'));return}
-   resolve(uci);
+  const start=()=>{
+   stockfishBusy=true;
+   const id=++engineRequestId;
+   window.xmateBestMoveHandler=(responseId,uci)=>{
+    if(responseId!==id)return;
+    stockfishBusy=false;window.xmateBestMoveHandler=null;
+    if(!uci||uci==='(none)')reject(new Error('Stockfish no ha encontrado una jugada.'));
+    else resolve(uci);
+    const next=stockfishQueue.shift();if(next)next();
+   };
+   const settings=difficulty==='easy'?{skill:2,time:250}:difficulty==='medium'?{skill:9,time:700}:{skill:20,time:2200};
+   stockfishWorker.postMessage('setoption name Skill Level value '+settings.skill);
+   stockfishWorker.postMessage('position fen '+fen);
+   stockfishWorker.postMessage('go movetime '+settings.time);
   };
-  const settings=difficulty==='easy'?{skill:2,time:250}:difficulty==='medium'?{skill:9,time:700}:{skill:20,time:1800};
-  stockfishWorker.postMessage('setoption name Skill Level value '+settings.skill);
-  stockfishWorker.postMessage('position fen '+fen);
-  stockfishWorker.postMessage('go movetime '+settings.time);
+  if(stockfishBusy)stockfishQueue.push(start);else start();
  }));
 }
 async function computerMove(){
- if(!game||game.isGameOver()||game.turn()===human||modeTask||stockfishBusy)return;
+ if(!game||game.isGameOver()||game.turn()===human||modeTask)return;
  const activeGame=game,fen=game.fen(),diff=$('difficulty').value;
  $('feedback').textContent='Stockfish está pensando…';
  try{
