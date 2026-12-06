@@ -1,4 +1,4 @@
-const CACHE='xmate-v18-chess-engine-fix';
+const CACHE='xmate-v19-engine-compat-slogan';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js'];
 
 self.addEventListener('install',event=>{
