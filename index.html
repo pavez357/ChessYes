@@ -128,4 +128,11 @@ function downloadPGN(){if(!game)return;let blob=new Blob([game.pgn()],{type:'tex
 function resetProgress(){if(!confirm('¿Seguro que quieres borrar todo el progreso y los puntos?'))return;data={xp:0,wins:0,puzzles:[],lessons:[],attempts:0,correct:0,streak:0,bestStreak:0,history:[]};save();renderProgress();toast('Progreso reiniciado')}
 if(typeof Chess==='undefined'){$('feedback').textContent='No se pudo cargar el motor de ajedrez. Comprueba tu conexión y recarga la página.'}else{Chess.prototype.isGameOver=Chess.prototype.game_over;Chess.prototype.isCheckmate=Chess.prototype.in_checkmate;Chess.prototype.isDraw=Chess.prototype.in_draw;Chess.prototype.isCheck=Chess.prototype.in_check;newGame('ai');renderProgress();renderLessons();renderPuzzles()}
 </script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('ChessYes offline:', err));
+  });
+}
+</script>
 </body></html>
