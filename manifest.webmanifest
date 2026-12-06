@@ -1,6 +1,6 @@
 {
-  "name": "ChessYes",
-  "short_name": "ChessYes",
+  "name": "X-Mate",
+  "short_name": "X-Mate",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#080a16",
