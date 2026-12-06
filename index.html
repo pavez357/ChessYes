@@ -162,36 +162,57 @@ function loadStockfish(){
  if(stockfishReady)return stockfishReady;
  stockfishReady=new Promise((resolve,reject)=>{
   let finished=false,fallbackTried=false,timeout;
-  const fail=message=>{if(finished)return;finished=true;clearTimeout(timeout);reject(new Error(message))};
+  const fail=message=>{
+   if(finished)return;
+   finished=true;clearTimeout(timeout);stockfishReady=null;
+   reject(new Error(message));
+  };
   const startWorker=useAsm=>{
    try{
     if(stockfishWorker)stockfishWorker.terminate();
     stockfishWorker=new Worker('./stockfish-worker.js'+(useAsm?'?asm=1':''));
     let initialized=false;
     stockfishWorker.onerror=e=>{
-     console.error('X-Mate engine worker:',e.message||e);
+     const detail=[e.message||'error desconocido',e.filename||'',e.lineno?'línea '+e.lineno:''].filter(Boolean).join(' — ');
+     console.error('X-Mate engine worker:',detail,e);
      if(!useAsm&&!fallbackTried){
       fallbackTried=true;
-      $('feedback').textContent='Activando compatibilidad del motor…';
+      $('feedback').textContent='Probando el motor en modo compatible…';
       startWorker(true);
-     }else fail('El navegador no ha podido cargar el motor de ajedrez. Comprueba la conexión e inténtalo de nuevo.');
+     }else fail('Error al cargar Stockfish: '+detail+'.');
     };
     stockfishWorker.onmessage=e=>{
      const line=String(e.data||'').trim();
+     if(line.startsWith('X-MATE-ENGINE-ERROR:')){
+      if(!useAsm&&!fallbackTried){
+       fallbackTried=true;
+       $('feedback').textContent='Probando el motor en modo compatible…';
+       startWorker(true);
+      }else fail(line.replace('X-MATE-ENGINE-ERROR:','Error del motor: '));
+      return;
+     }
      if(line==='uciok'&&!initialized){initialized=true;stockfishWorker.postMessage('isready');return}
      if(line==='readyok'&&!finished){finished=true;clearTimeout(timeout);resolve(true);return}
      if(line.startsWith('bestmove ')){
-      const id=engineRequestId,move=line.split(/\s+/)[1];
+      const id=engineRequestId,move=line.split(/\\s+/)[1];
       if(window.xmateBestMoveHandler)window.xmateBestMoveHandler(id,move);
      }
     };
     stockfishWorker.postMessage('uci');
    }catch(err){
+    const detail=err.message||String(err);
     if(!useAsm&&!fallbackTried){fallbackTried=true;startWorker(true)}
-    else fail('No se pudo iniciar el motor: '+(err.message||err));
+    else fail('No se pudo crear el motor: '+detail);
    }
   };
-  timeout=setTimeout(()=>{if(!fallbackTried){fallbackTried=true;$('feedback').textContent='Activando compatibilidad del motor…';startWorker(true)}else fail('Stockfish no ha respondido tras 25 segundos. Revisa la conexión e inténtalo de nuevo.')},12000);
+  timeout=setTimeout(()=>{
+   if(!fallbackTried){
+    fallbackTried=true;
+    $('feedback').textContent='Probando el motor en modo compatible…';
+    startWorker(true);
+    timeout=setTimeout(()=>fail('Stockfish no responde ni siquiera en modo compatible. El navegador no ha devuelto el motivo; necesitamos diagnosticar la carga del motor.'),18000);
+   }else fail('Stockfish no responde. Comprueba la conexión e inténtalo de nuevo.');
+  },12000);
   startWorker(false);
  });
  return stockfishReady;
