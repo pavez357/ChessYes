@@ -1,4 +1,4 @@
-const CACHE='xmate-v21-single-square-events';
+const CACHE='xmate-v22-stockfish-engine';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js'];
 
 self.addEventListener('install',event=>{
