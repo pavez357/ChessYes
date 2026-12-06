@@ -1,0 +1,14 @@
+AJEDREZLAB — PRIMERA VERSION
+
+Archivos:
+- index.html: aplicación
+- manifest.webmanifest: configuración instalable
+- sw.js: caché básica para uso posterior sin conexión
+
+PARA PROBAR EN ANDROID:
+1. Publica esta carpeta en un alojamiento HTTPS (por ejemplo, GitHub Pages o Netlify).
+2. Abre la dirección HTTPS en Chrome para Android.
+3. Menú ⋮ > Instalar aplicación o Añadir a pantalla de inicio.
+
+La aplicación guarda progreso y PGN localmente en el dispositivo.
+Esta primera versión incluye tablero legal con enroque, captura al paso y promoción; entrenamiento básico y ejercicios. El análisis automático de PGN y la sincronización entre dispositivos quedan para la siguiente versión.
