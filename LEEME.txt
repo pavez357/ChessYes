@@ -1,14 +1,7 @@
-AJEDREZLAB — PRIMERA VERSION
+CHESSYES — ACTUALIZACIÓN v2
 
-Archivos:
-- index.html: aplicación
-- manifest.webmanifest: configuración instalable
-- sw.js: caché básica para uso posterior sin conexión
+Novedad principal: modo Contra ChessYes. Por defecto juegas con blancas y el rival mueve automáticamente con negras. Puedes elegir Principiante, Fácil o Intermedio. También se conserva el modo Dos jugadores.
 
-PARA PROBAR EN ANDROID:
-1. Publica esta carpeta en un alojamiento HTTPS (por ejemplo, GitHub Pages o Netlify).
-2. Abre la dirección HTTPS en Chrome para Android.
-3. Menú ⋮ > Instalar aplicación o Añadir a pantalla de inicio.
+Para actualizar GitHub Pages: entra en el repositorio ChessYes, abre cada archivo (index.html, manifest.webmanifest y sw.js), pulsa el lápiz Edit, sustituye todo el contenido por el del archivo correspondiente de esta carpeta y pulsa Commit changes. Alternativamente, sube los tres archivos reemplazando los anteriores.
 
-La aplicación guarda progreso y PGN localmente en el dispositivo.
-Esta primera versión incluye tablero legal con enroque, captura al paso y promoción; entrenamiento básico y ejercicios. El análisis automático de PGN y la sincronización entre dispositivos quedan para la siguiente versión.
+Después espera a que Pages publique y recarga la web. Si la tienes instalada, ciérrala completamente y vuelve a abrirla.

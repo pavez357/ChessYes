@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <link rel="manifest" href="manifest.webmanifest">
-<title>AjedrezLab — Entrena y mejora</title>
+<title>ChessYes — Chess? Yes!</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--muted:#a8b4c7;--accent:#69d2b1;--gold:#f3c969}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#080d17);color:#f4f7fb;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
@@ -24,14 +24,15 @@ input,textarea{width:100%;background:#0d1726;color:white;border:1px solid #34445
 </style>
 </head>
 <body>
-<header><h1>♟ AjedrezLab</h1><p>Aprende a pensar, practica y mejora jugada a jugada.</p></header>
+<header><h1>♟ ChessYes</h1><p>Chess? Yes! Aprende, juega y mejora jugada a jugada.</p></header>
 <main>
 <section class="panel">
  <nav class="tabs">
   <button class="tab active" data-tab="play">Tablero</button><button class="tab" data-tab="learn">Lecciones</button><button class="tab" data-tab="puzzles">Ejercicios</button><button class="tab" data-tab="analyze">Mis partidas</button>
  </nav>
  <div id="play">
-  <div class="status" id="status">Blancas mueven. Selecciona una pieza.</div>
+  <div class="controls" style="margin:0 0 8px"><label class="small">Modo <select id="gameMode"><option value="ai">Contra ChessYes</option><option value="local">Dos jugadores</option></select></label><label class="small">Nivel <select id="difficulty"><option value="1">Principiante</option><option value="2" selected>Fácil</option><option value="3">Intermedio</option></select></label></div>
+  <div class="status" id="status">Juegas con blancas. ChessYes llevará las negras.</div>
   <div id="board" class="board" aria-label="Tablero de ajedrez"></div>
   <div class="controls"><button id="undo">↶ Deshacer</button><button id="hint" class="primary">Pista</button><button id="reset">Reiniciar</button><button id="flip">Girar tablero</button></div>
   <p class="muted small" id="moveText">Partida nueva · 1. blancas</p>
@@ -82,7 +83,8 @@ function apply(s,m){let [f,t,promo,flag]=m,b=s.b.slice(),piece=b[f],capt=b[t],c=
 function pseudo(s){let out=[];for(let f=0;f<128;f++){if(!on(f)||side(s.b[f])!==s.t)continue;let p=s.b[f].toLowerCase(),add=(t,flag="")=>{if(s.b[t].toLowerCase()==="k")return;if(p==="p"&&(t>>4===0||t>>4===7))for(let q of["q","r","b","n"])out.push([f,t,q,flag]);else out.push([f,t,"",flag]);};if(p==="p"){let t=f-16*s.t;if(on(t)&&s.b[t]==="."){add(t);let u=t-16*s.t;if((f>>4)===(s.t===1?6:1)&&s.b[u]===".")add(u);}for(let d of[-1,1]){let u=t+d;if(!on(u))continue;if(side(s.b[u])===-s.t)add(u);else if(u===s.ep&&s.b[u]==="."&&s.b[u+16*s.t]===(s.t===1?"p":"P"))add(u,"ep");}}else{for(let d of(dirs[p]||dirs.k))for(let t=f+d;on(t);t+=d){if(side(s.b[t])===s.t)break;add(t);if(s.b[t]!=="."||p==="n"||p==="k")break;}let home=s.t===1?116:4,rook=s.t===1?"R":"r",bits=s.t===1?[1,2]:[4,8];if(p==="k"&&f===home&&!checked(s)){if((s.c&bits[0])&&s.b[f+3]===rook&&s.b[f+1]==="."&&s.b[f+2]==="."&&!attacked(s,f+1,-s.t)&&!attacked(s,f+2,-s.t))add(f+2,"castle");if((s.c&bits[1])&&s.b[f-4]===rook&&s.b[f-1]==="."&&s.b[f-2]==="."&&s.b[f-3]==="."&&!attacked(s,f-1,-s.t)&&!attacked(s,f-2,-s.t))add(f-2,"castle");}}}return out;}
 const legal=s=>pseudo(s).filter(m=>!checked(apply(s,m),s.t));
 const uci=m=>sq(m[0])+sq(m[1])+(m[2]||"");
-let history=[initial],selected=-1,flipped=false,lessonIndex=0,activeLesson=0;
+let history=[initial],selected=-1,flipped=false,lessonIndex=0,activeLesson=0,thinking=false;
+let gameMode="ai";
 const lessons=[
  ["Piensa antes de mover","Antes de atacar, comprueba las amenazas del rival y si alguna pieza tuya está en peligro."],
  ["Controla el centro","Los peones centrales y las piezas activas ayudan a controlar casillas importantes."],
@@ -90,17 +92,23 @@ const lessons=[
  ["Enroca y protege al rey","El enroque pone al rey a salvo y conecta mejor las torres."],
  ["Calcula los cambios","Compara el valor de las piezas y qué queda después de todas las recapturas."]
 ];
-let progress=JSON.parse(localStorage.getItem("ajedrezlab")||'{"completed":[],"score":0,"pgn":""}');
+let progress=JSON.parse(localStorage.getItem("chessyes")||'{"completed":[],"score":0,"pgn":""}');
 const g=()=>history[history.length-1];
 function render(){let s=g(),moves=legal(s),targets=moves.filter(m=>m[0]===selected).map(m=>m[1]),board=document.getElementById("board");board.innerHTML="";for(let j=0;j<64;j++){let i=flipped?(7-(j>>3))*16+(7-(j&7)):(j>>3)*16+(j&7),btn=document.createElement("button");btn.className="square "+(((i>>4)+(i&7))%2?"dark":"light")+(i===selected?" selected":"")+(targets.includes(i)?(s.b[i]!=="."?" capture":" target"):"");btn.textContent=glyph[s.b[i]];if((i&7)===0){let c=document.createElement("span");c.className="coord";c.textContent=8-(i>>4);btn.append(c);}btn.onclick=()=>clickSquare(i);board.append(btn);}
-let check=checked(s),lm=moves.length;document.getElementById("status").textContent=lm===0?(check?"Jaque mate.":"Tablas por ahogado."):(s.t===1?"Juegan blancas":"Juegan negras")+(check?" · ¡Jaque!":"");document.getElementById("moveText").textContent="Jugadas: "+(history.length-1)+" · Movimiento "+s.full+" · "+(s.t===1?"Blancas":"Negras");document.getElementById("undo").disabled=history.length===1;}
-function clickSquare(i){let s=g(),moves=legal(s);if(side(s.b[i])===s.t){selected=selected===i?-1:i;render();return;}let opts=moves.filter(m=>m[0]===selected&&m[1]===i);if(opts.length){let m=opts[0];if(opts.length>1){let choice=prompt("Promoción: escribe D (dama), T (torre), A (alfil) o C (caballo)","D");let q=({D:"q",T:"r",A:"b",C:"n"})[(choice||"D").toUpperCase()]||"q";m=opts.find(x=>x[2]===q)||opts[0];}history.push(apply(s,m));selected=-1;render();}else{selected=-1;render();}}
-document.getElementById("undo").onclick=()=>{if(history.length>1)history.pop();selected=-1;render();};
-document.getElementById("reset").onclick=()=>{history=[initial];selected=-1;render();};
+let check=checked(s),lm=moves.length;document.getElementById("status").textContent=thinking?"ChessYes está pensando…":lm===0?(check?(s.t===1?"Jaque mate. ¡Ganan las negras!":"¡Jaque mate! ¡Has ganado!"):"Tablas por ahogado."):(gameMode==="ai"?(s.t===1?"Tu turno · Juegas con blancas":"Turno de ChessYes · Negras"):(s.t===1?"Juegan blancas":"Juegan negras"))+(check?" · ¡Jaque!":"");document.getElementById("moveText").textContent="Jugadas: "+(history.length-1)+" · Movimiento "+s.full+" · "+(s.t===1?"Blancas":"Negras");document.getElementById("undo").disabled=history.length===1;}
+function clickSquare(i){let s=g(),moves=legal(s);if(thinking||(gameMode==="ai"&&s.t!==1))return;if(side(s.b[i])===s.t){selected=selected===i?-1:i;render();return;}let opts=moves.filter(m=>m[0]===selected&&m[1]===i);if(opts.length){let m=opts[0];if(opts.length>1){let choice=prompt("Promoción: escribe D (dama), T (torre), A (alfil) o C (caballo)","D");let q=({D:"q",T:"r",A:"b",C:"n"})[(choice||"D").toUpperCase()]||"q";m=opts.find(x=>x[2]===q)||opts[0];}history.push(apply(s,m));selected=-1;render();if(gameMode==="ai"&&g().t===-1)window.setTimeout(computerMove,180);}else{selected=-1;render();}}
+// Rival local: búsqueda minimax con evaluación sencilla de material y seguridad.
+const pieceValue={p:100,n:320,b:330,r:500,q:900,k:20000};
+function evaluate(pos){let score=0;for(let i=0;i<128;i++){if(!on(i)||pos.b[i]===".")continue;let p=pos.b[i],v=pieceValue[p.toLowerCase()]||0;score+=side(p)*v;let rank=7-(i>>4),file=i&7,center=3.5-Math.abs(3.5-file)+3.5-Math.abs(3.5-rank);if(p.toLowerCase()==="n"||p.toLowerCase()==="b")score+=side(p)*center*5;if(p.toLowerCase()==="p")score+=side(p)*rank*3;}return score;}
+function search(pos,depth,alpha,beta){let ms=legal(pos);if(!ms.length)return checked(pos)?(pos.t===1?-100000-depth:100000+depth):0;if(depth===0)return evaluate(pos);ms.sort((a,b)=>{let va=pieceValue[(pos.b[a[1]]||".").toLowerCase()]||0,vb=pieceValue[(pos.b[b[1]]||".").toLowerCase()]||0;return vb-va;});if(pos.t===-1){let best=-Infinity;for(let m of ms){best=Math.max(best,search(apply(pos,m),depth-1,alpha,beta));alpha=Math.max(alpha,best);if(beta<=alpha)break;}return best;}else{let best=Infinity;for(let m of ms){best=Math.min(best,search(apply(pos,m),depth-1,alpha,beta));beta=Math.min(beta,best);if(beta<=alpha)break;}return best;}}
+function computerMove(){let pos=g();if(gameMode!=="ai"||pos.t!==-1||!legal(pos).length)return;thinking=true;render();setTimeout(()=>{let ms=legal(g()),depth=Number(document.getElementById("difficulty").value),best=-Infinity,choices=[];for(let m of ms){let val=search(apply(g(),m),depth-1,-Infinity,Infinity);if(val>best){best=val;choices=[m];}else if(val===best)choices.push(m);}let chosen=choices[Math.floor(Math.random()*choices.length)]||ms[0];history.push(apply(g(),chosen));thinking=false;selected=-1;render();},40);}
+document.getElementById("gameMode").onchange=e=>{gameMode=e.target.value;history=[initial];selected=-1;thinking=false;render();};
+document.getElementById("undo").onclick=()=>{if(history.length>1){history.pop();if(gameMode==="ai"&&history.length>1&&g().t===-1)history.pop();}selected=-1;thinking=false;render();};
+document.getElementById("reset").onclick=()=>{history=[initial];selected=-1;thinking=false;render();};
 document.getElementById("flip").onclick=()=>{flipped=!flipped;render();};
 document.getElementById("hint").onclick=()=>{let s=g(),m=legal(s)[0];document.getElementById("status").textContent=m?"Pista: prueba "+sq(m[0])+" → "+sq(m[1]):"No hay jugadas legales.";};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["play","learn","puzzles","analyze"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));});
-function save(){localStorage.setItem("ajedrezlab",JSON.stringify(progress));document.getElementById("completed").textContent=progress.completed.length;document.getElementById("score").textContent=progress.score;}
+function save(){localStorage.setItem("chessyes",JSON.stringify(progress));document.getElementById("completed").textContent=progress.completed.length;document.getElementById("score").textContent=progress.score;}
 function drawLessons(){let el=document.getElementById("lessonList");el.innerHTML="";lessons.forEach((l,i)=>{let b=document.createElement("button");b.textContent=(progress.completed.includes(i)?"✓ ":"")+(i+1)+". "+l[0];b.onclick=()=>{activeLesson=i;document.getElementById("lessonDetail").innerHTML="<strong>"+l[0]+"</strong><p>"+l[1]+"</p>";};el.append(b);});}
 document.getElementById("startLesson").onclick=()=>{document.querySelector('[data-tab="play"]').click();document.getElementById("status").textContent=lessons[activeLesson][1];if(!progress.completed.includes(activeLesson))progress.completed.push(activeLesson);save();drawLessons();};
 document.querySelectorAll(".answer").forEach(b=>b.onclick=()=>{let good=b.dataset.correct==="1";if(good){progress.score++;save();}let f=document.getElementById("puzzleFeedback");if(f)f.textContent=good?"¡Correcto! Buen hábito: piensa antes de actuar.":"No exactamente. Busca primero seguridad y calcula las consecuencias.";});

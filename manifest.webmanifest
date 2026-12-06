@@ -1,9 +1,9 @@
 {
-  "name": "AjedrezLab — Entrena y mejora",
-  "short_name": "AjedrezLab",
+  "name": "ChessYes — Chess? Yes!",
+  "short_name": "ChessYes",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#101827",
-  "description": "Entrenador de ajedrez para aprender y practicar."
+  "description": "Aprende, juega y mejora al ajedrez."
 }
