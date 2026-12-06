@@ -1,19 +1,15 @@
-CHESSYES v3 — paquete para GitHub Pages
+X-MATE — aplicación web de ajedrez
 
-CONTENIDO
-- index.html: aplicación web.
-- manifest.webmanifest: metadatos de instalación PWA.
+ARCHIVOS
+- index.html: aplicación.
+- chess.js: motor de reglas de ajedrez.
+- manifest.webmanifest: metadatos de instalación.
+- sw.js: caché y funcionamiento sin conexión.
 
-PUESTA EN MARCHA
-1. Descomprime ChessYes-v3.zip.
-2. Sube index.html y manifest.webmanifest a la raíz del repositorio GitHub Pages.
-3. En GitHub: Settings > Pages, publica desde la rama y carpeta que uses (normalmente main / root).
-4. Abre la URL publicada y recarga.
+PUBLICACIÓN
+GitHub Pages debe publicar la rama main desde la carpeta raíz.
 
-NOTAS IMPORTANTES
-- El motor de reglas usa chess.js 1.4.0 servido desde cdnjs; la primera carga y el juego requieren conexión a Internet.
-- El progreso y los puntos se guardan en localStorage de ese navegador/dispositivo; no hay clasificación global entre usuarios.
-- La IA incluida es heurística sencilla, no un motor de nivel competitivo.
-- Los retos y lecciones disponibles comprueban movimientos concretos en el tablero.
-- Los puntos se otorgan al completar objetivos, no al abrirlos.
-- El reloj es manual: se inicia y pausa desde el botón del reloj.
+IMPORTANTE
+El progreso se guarda localmente en el navegador y dispositivo donde se juega. La aplicación conserva la clave histórica de almacenamiento para mantener los puntos existentes. No borres los datos del sitio.
+
+La IA incluida es heurística sencilla, no un motor de nivel competitivo. Las lecciones y desafíos validan movimientos concretos.
