@@ -1,4 +1,4 @@
-const CACHE='chessyes-v8-local-engine';
+const CACHE='chessyes-v9-instance-fix';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js'];
 
 self.addEventListener('install',event=>{
