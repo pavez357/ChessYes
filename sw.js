@@ -1,4 +1,4 @@
-const CACHE='xmate-v20-board-tap-fix';
+const CACHE='xmate-v21-single-square-events';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js'];
 
 self.addEventListener('install',event=>{
