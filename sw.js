@@ -1,4 +1,4 @@
-const CACHE='xmate-v33-knight-queen-logo';
+const CACHE='xmate-v34-original-logo-image';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
