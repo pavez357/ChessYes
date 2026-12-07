@@ -1,4 +1,4 @@
-const CACHE='xmate-v41-puzzle-moves-fix';
+const CACHE='xmate-v42-contextual-restart-puzzle';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
