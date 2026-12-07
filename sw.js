@@ -1,4 +1,4 @@
-const CACHE='xmate-v39-black-side-auto-opening';
+const CACHE='xmate-v40-top-aligned-chess-nav';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
