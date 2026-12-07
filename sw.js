@@ -1,4 +1,4 @@
-const CACHE='xmate-v40-top-aligned-chess-nav';
+const CACHE='xmate-v41-puzzle-moves-fix';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
