@@ -1,4 +1,4 @@
-const CACHE='xmate-v43-settings-shell';
+const CACHE='xmate-v44-settings-gear';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
