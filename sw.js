@@ -1,4 +1,4 @@
-const CACHE='xmate-v35-logo-sizing-sidebar';
+const CACHE='xmate-v36-home-logo-smaller';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
