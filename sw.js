@@ -1,4 +1,4 @@
-const CACHE='xmate-v37-home-logo-compact';
+const CACHE='xmate-v38-home-logo-medium';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
