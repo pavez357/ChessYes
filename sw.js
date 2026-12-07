@@ -1,4 +1,4 @@
-const CACHE='xmate-v31-move-review-undo-limit';
+const CACHE='xmate-v32-home-navigation';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
