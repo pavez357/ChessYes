@@ -1,4 +1,4 @@
-const CACHE='xmate-v32-home-navigation';
+const CACHE='xmate-v33-knight-queen-logo';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js'];
 
 self.addEventListener('install',event=>{
