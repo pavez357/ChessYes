@@ -1,5 +1,5 @@
-const CACHE='xmate-v46-full-logo';
-const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./xmate-logo.webp'];
+const CACHE='xmate-v47-plusmate-logo';
+const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
