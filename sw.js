@@ -1,4 +1,4 @@
-const CACHE='plusmate-v48-logo-refresh';
+const CACHE='plusmate-result-overlay-v49';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
